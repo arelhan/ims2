@@ -28,8 +28,7 @@ Office electronics tracking system. Built with Next.js 14, Express, Prisma, and 
 ```
 ims2/
 ├── backend/      # Express + Prisma API (port 4000)
-├── frontend/     # Next.js admin panel (port 3001)
-└── public-app/   # Next.js public device page (port 3002)
+└── frontend/     # Next.js admin panel + public QR device page /device/<id> (port 3001)
 ```
 
 ## Tech Stack
@@ -46,7 +45,7 @@ Requires **Node.js 18+**.
 
 ```bash
 npm run setup   # Install deps, configure env, run migrations
-npm run dev     # Start all services (backend, frontend, public-app)
+npm run dev     # Start backend and frontend
 ```
 
 Open http://localhost:3001 and create your admin account.
@@ -65,9 +64,11 @@ docker compose up -d --build
 Open http://localhost:3001 and create your admin account. Data lives in the
 `db_data` volume and survives `docker compose down` (only `down -v` deletes it).
 
-- To scan QR codes with a phone, set `PUBLIC_APP_URL=http://<your LAN IP>:3002`
-  in `.env` **before adding devices** (each QR stores the URL it was created with).
-  On macOS: `ipconfig getifaddr en0`.
+- To scan QR codes with a phone, set `PUBLIC_APP_URL=http://<your LAN IP>:3001`
+  in `.env`. On macOS: `ipconfig getifaddr en0`. QR images are regenerated
+  when a device is opened, so they follow this setting.
+- QR labels printed before the QR page moved into the main app point at port
+  3002. Docker serves the same app on 3002 too, so those labels keep working.
 - The API (port 4000) is only reachable from inside the compose network.
 - Logs: `docker compose logs -f backend`
 
@@ -94,7 +95,7 @@ cd backend && npm test
 ```bash
 npm run dev     # Start all 3 services in one terminal (Ctrl+C to stop)
 npm start       # Same as npm run dev
-npm run stop    # Kill any running services (ports 3001, 3002, 4000)
+npm run stop    # Kill any running services (ports 3001, 4000)
 npm run setup   # First-time setup (install deps, env files, migrations)
 ```
 

@@ -8,7 +8,7 @@ console.log('\n  ▲ IMS — Servisleri durdur\n');
 
 const isWin = os.platform() === 'win32';
 
-for (const port of [3001, 3002, 4000]) {
+for (const port of [3001, 4000]) {
   try {
     if (isWin) {
       const out = execSync(`netstat -ano | findstr ":${port} "`, { stdio: 'pipe' }).toString();

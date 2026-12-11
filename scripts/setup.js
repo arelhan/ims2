@@ -31,7 +31,6 @@ function setupEnvFiles() {
   const envMappings = [
     { src: 'backend/.env.example',            dest: 'backend/.env' },
     { src: 'frontend/.env.local.example',     dest: 'frontend/.env.local' },
-    { src: 'public-app/.env.local.example',   dest: 'public-app/.env.local' },
   ];
 
   for (const { src, dest } of envMappings) {
@@ -67,7 +66,7 @@ function setupEnvFiles() {
 
 // ── 3. Install dependencies ─────────────────────────────────────────────────
 function installDependencies() {
-  const dirs = ['.', 'backend', 'frontend', 'public-app'];
+  const dirs = ['.', 'backend', 'frontend'];
 
   for (const dir of dirs) {
     const label = dir === '.' ? 'root' : dir;
@@ -110,7 +109,6 @@ console.log('    npm run dev');
 console.log('');
 console.log('  Durdurmak için: Ctrl+C');
 console.log('');
-console.log('  Admin Panel:  http://localhost:3001');
-console.log('  Public App:   http://localhost:3002');
+console.log('  Uygulama:     http://localhost:3001  (QR sayfaları: /device/<id>)');
 console.log('  API:          http://localhost:4000');
 console.log('');

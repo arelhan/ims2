@@ -1,5 +1,5 @@
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { headers } from 'next/headers'
 import DownloadCardButton from './DownloadCardButton'
 
 interface CustomValue {
@@ -25,7 +25,7 @@ async function getDevice(id: string): Promise<Device | null> {
     if (!res.ok) return null
     return res.json()
   } catch (err) {
-    console.error('[public-app] fetch error:', err)
+    console.error('[device page] fetch error:', err)
     return null
   }
 }
@@ -37,18 +37,21 @@ const statusConfig = {
   RETIRED:      { label: 'Retired',      color: 'bg-slate-100 text-slate-600 border-slate-200', style: { background: '#f1f5f9', color: '#475569', borderColor: '#e2e8f0' } },
 }
 
+export const metadata: Metadata = {
+  title: 'Device Info',
+  description: 'Office inventory device information',
+}
+
 export default async function DevicePage({ params }: { params: { id: string } }) {
   const device = await getDevice(params.id)
   if (!device) notFound()
 
   const status = statusConfig[device.status]
-  const hostname = (headers().get('host') || 'localhost:3000').split(':')[0]
-  const adminPort = process.env.FRONTEND_PORT || '3001'
-  const frontendUrl = process.env.FRONTEND_URL || `http://${hostname}:${adminPort}`
-  const adminDeviceUrl = `${frontendUrl}/devices/${device.id}`
+  // Same app now, so a relative link works; admins without a session are sent to login.
+  const adminDeviceUrl = `/devices/${device.id}`
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
+    <div className="min-h-screen bg-slate-50 py-8 px-4 text-slate-900">
       <div className="max-w-md mx-auto">
         {/* Header */}
         <div className="text-center mb-6">
