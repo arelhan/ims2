@@ -5,6 +5,9 @@ import { isSafeRedirectPath } from '@/lib/utils'
 const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:4000'
 
 export async function middleware(request: NextRequest) {
+  // Public QR device page: open to everyone, logged in or not.
+  if (request.nextUrl.pathname.startsWith('/device/')) return NextResponse.next()
+
   const token = request.cookies.get('token')?.value
   const { pathname, search } = request.nextUrl
   const nextParam = request.nextUrl.searchParams.get('next')

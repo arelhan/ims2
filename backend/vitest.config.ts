@@ -16,7 +16,7 @@ export default defineConfig({
       JWT_SECRET: 'test-secret-that-is-long-enough-1234567890',
       // supertest connects over loopback; trust nothing so forged headers are ignored.
       TRUST_PROXY: 'false',
-      PUBLIC_APP_URL: 'http://localhost:3002',
+      PUBLIC_APP_URL: 'http://localhost:3001',
     },
   },
 })

@@ -125,16 +125,11 @@ export async function getDeviceById(id: string) {
   })
   if (!device) throw { status: 404, message: 'Device not found' }
 
-  // When PUBLIC_APP_URL is configured the QR target is stable, so reuse the
-  // stored image. In auto-IP mode the address can change between runs, so
-  // regenerate to keep the QR pointing at the current host.
-  const stableBaseUrl = !!process.env.PUBLIC_APP_URL
-  let qrCodeUrl = device.qrCodeUrl
-  if (!qrCodeUrl || !stableBaseUrl) {
-    qrCodeUrl = await generateDeviceQR(device.id)
-    if (qrCodeUrl !== device.qrCodeUrl) {
-      await prisma.device.update({ where: { id: device.id }, data: { qrCodeUrl } })
-    }
+  // Regenerate on every view (cheap) so the QR always points at the current
+  // PUBLIC_APP_URL / host, and store it only when it changed.
+  const qrCodeUrl = await generateDeviceQR(device.id)
+  if (qrCodeUrl !== device.qrCodeUrl) {
+    await prisma.device.update({ where: { id: device.id }, data: { qrCodeUrl } })
   }
   return { ...device, qrCodeUrl }
 }

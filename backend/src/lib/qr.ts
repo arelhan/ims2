@@ -16,7 +16,7 @@ export function getServerIP(): string {
   // If explicitly configured, use that
   if (process.env.PUBLIC_APP_URL) return process.env.PUBLIC_APP_URL
 
-  const port = process.env.PUBLIC_APP_PORT || '3002'
+  const port = process.env.PUBLIC_APP_PORT || '3001'
   return `http://${getNetworkIP() || 'localhost'}:${port}`
 }
 

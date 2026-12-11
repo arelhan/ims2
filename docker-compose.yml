@@ -2,7 +2,7 @@ services:
   backend:
     build: ./backend
     # Port 4000 is deliberately not published: browsers reach the API through
-    # the front-ends' /api proxy, so only the containers below can call it.
+    # the web app's /api proxy, so only the containers below can call it.
     # For debugging, add `ports: ["127.0.0.1:4000:4000"]` here.
     expose:
       - "4000"
@@ -14,7 +14,7 @@ services:
       - PORT=4000
       - NODE_ENV=production
       - ADMIN_PANEL_URL=${ADMIN_PANEL_URL:-http://localhost:3001}
-      - PUBLIC_APP_URL=${PUBLIC_APP_URL:-http://localhost:3002}
+      - PUBLIC_APP_URL=${PUBLIC_APP_URL:-http://localhost:3001}
       - COOKIE_SECURE=${COOKIE_SECURE:-false}
     volumes:
       - db_data:/data/db
@@ -34,6 +34,9 @@ services:
         BACKEND_URL: http://backend:4000
     ports:
       - "3001:3001"
+      # The QR page used to be a separate app on port 3002. Serve the same
+      # app there too so QR labels printed before the merge keep working.
+      - "3002:3001"
     environment:
       - BACKEND_URL=http://backend:4000
     depends_on:
@@ -42,27 +45,6 @@ services:
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:3001').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-
-  public-app:
-    build:
-      context: ./public-app
-      args:
-        NEXT_PUBLIC_API_URL: /api
-        BACKEND_URL: http://backend:4000
-    ports:
-      - "3002:3002"
-    environment:
-      - BACKEND_URL=http://backend:4000
-    depends_on:
-      backend:
-        condition: service_healthy
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://localhost:3002').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 10

@@ -40,11 +40,12 @@ function parseTrustProxy(value: string | undefined): boolean | number | string {
 
 const allowedOrigins = [
   process.env.ADMIN_PANEL_URL || 'http://localhost:3001',
-  process.env.PUBLIC_APP_URL || 'http://localhost:3002',
+  process.env.PUBLIC_APP_URL || 'http://localhost:3001',
 ].filter(Boolean)
 
 // Only the app's own ports are relevant; the host must be loopback or a
 // private LAN address (this tool is designed for LAN use with a dynamic IP).
+// 3002 is the legacy QR-page port, still served for old printed labels.
 const APP_PORTS = new Set(['3001', '3002'])
 
 function isPrivateHost(hostname: string): boolean {
