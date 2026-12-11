@@ -27,7 +27,10 @@ export async function updateUser(
   const updateData: any = {}
   if (data.name) updateData.name = data.name
   if (data.username) updateData.username = data.username
-  if (data.password) updateData.passwordHash = await bcrypt.hash(data.password, 10)
+  if (data.password) {
+    updateData.passwordHash = await bcrypt.hash(data.password, 10)
+    updateData.tokenVersion = { increment: 1 } // log out that user's sessions
+  }
 
   return prisma.user.update({
     where: { id },

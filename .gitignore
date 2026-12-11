@@ -46,3 +46,6 @@ backend/prisma/generated/
 
 # Runtime
 .ims-run/
+
+# Claude Code local settings
+.claude/settings.local.json

@@ -20,6 +20,7 @@ model User {
   createdAt        DateTime  @default(now())
   resetCode        String?
   resetCodeExpiry  DateTime?
+  tokenVersion     Int       @default(0)
 }
 
 model Device {

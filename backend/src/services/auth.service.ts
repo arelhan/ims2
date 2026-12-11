@@ -18,7 +18,7 @@ export async function login(username: string, password: string) {
   const valid = await bcrypt.compare(password, user.passwordHash)
   if (!valid) throw { status: 401, message: 'Invalid credentials' }
 
-  const token = signToken({ id: user.id, role: 'ADMIN' })
+  const token = signToken({ id: user.id, role: 'ADMIN', ver: user.tokenVersion })
   return { token, user: { id: user.id, name: user.name, username: user.username, role: 'ADMIN' } }
 }
 
@@ -41,12 +41,22 @@ export async function changePassword(userId: string, currentPassword: string, ne
   if (newPassword.length < 6) throw { status: 400, message: 'Password must be at least 6 characters' }
 
   const passwordHash = await bcrypt.hash(newPassword, 10)
-  await prisma.user.update({ where: { id: userId }, data: { passwordHash } })
+  // Bumping tokenVersion logs out every other session; the caller gets a fresh token.
+  const updated = await prisma.user.update({
+    where: { id: userId },
+    data: { passwordHash, tokenVersion: { increment: 1 } },
+  })
+  return { token: signToken({ id: updated.id, role: 'ADMIN', ver: updated.tokenVersion }) }
 }
 
-export async function forgotPassword(username: string) {
+// The reset code is NEVER returned to the caller: anyone could request it for
+// any username. It is written to the server log instead, which only the
+// operator can read (e.g. `docker compose logs backend`). Another admin can
+// also reset the password from Settings → Users.
+export async function forgotPassword(username: string): Promise<void> {
   const user = await prisma.user.findUnique({ where: { username } })
-  if (!user) throw { status: 404, message: 'User not found' }
+  // Same response whether or not the user exists (no username enumeration).
+  if (!user) return
 
   // Generate a guaranteed 6-char alphanumeric code
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
@@ -58,7 +68,9 @@ export async function forgotPassword(username: string) {
     data: { resetCode, resetCodeExpiry },
   })
 
-  return { resetCode }
+  console.log(
+    `[password-reset] Reset code for user "${user.username}": ${resetCode} (valid until ${resetCodeExpiry.toISOString()})`
+  )
 }
 
 export async function resetPassword(username: string, code: string, newPassword: string) {
@@ -77,6 +89,6 @@ export async function resetPassword(username: string, code: string, newPassword:
   const passwordHash = await bcrypt.hash(newPassword, 10)
   await prisma.user.update({
     where: { id: user.id },
-    data: { passwordHash, resetCode: null, resetCodeExpiry: null },
+    data: { passwordHash, resetCode: null, resetCodeExpiry: null, tokenVersion: { increment: 1 } },
   })
 }
