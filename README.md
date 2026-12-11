@@ -51,6 +51,44 @@ npm run dev     # Start all services (backend, frontend, public-app)
 
 Open http://localhost:3001 and create your admin account.
 
+## Run with Docker (macOS, Linux, Windows)
+
+Requires Docker Desktop (Apple Silicon and Intel Macs both work).
+
+```bash
+cp .env.docker .env
+# put a strong secret into .env (macOS sed shown; on Linux drop the '')
+sed -i '' "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" .env
+docker compose up -d --build
+```
+
+Open http://localhost:3001 and create your admin account. Data lives in the
+`db_data` volume and survives `docker compose down` (only `down -v` deletes it).
+
+- To scan QR codes with a phone, set `PUBLIC_APP_URL=http://<your LAN IP>:3002`
+  in `.env` **before adding devices** (each QR stores the URL it was created with).
+  On macOS: `ipconfig getifaddr en0`.
+- The API (port 4000) is only reachable from inside the compose network.
+- Logs: `docker compose logs -f backend`
+
+## Forgotten password
+
+The reset code is **not** shown in the browser, since anyone could request it.
+It is written to the backend log, which only the server operator can read:
+
+```bash
+docker compose logs backend | grep password-reset
+```
+
+Another admin can also set a new password from Settings → Users.
+Changing or resetting a password signs that user out of all other sessions.
+
+## Tests
+
+```bash
+cd backend && npm test
+```
+
 ## Commands
 
 ```bash

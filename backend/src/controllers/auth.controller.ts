@@ -42,7 +42,8 @@ export async function me(req: AuthRequest, res: Response, next: NextFunction) {
 export async function changePassword(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const { currentPassword, newPassword } = req.body
-    await authService.changePassword(req.user!.id, currentPassword, newPassword)
+    const { token } = await authService.changePassword(req.user!.id, currentPassword, newPassword)
+    res.cookie('token', token, { ...COOKIE_OPTS, maxAge: 7 * 24 * 60 * 60 * 1000 })
     res.json({ success: true })
   } catch (err) {
     next(err)
@@ -52,8 +53,11 @@ export async function changePassword(req: AuthRequest, res: Response, next: Next
 export async function forgotPassword(req: Request, res: Response, next: NextFunction) {
   try {
     const { username } = req.body
-    const { resetCode } = await authService.forgotPassword(username)
-    res.json({ resetCode })
+    await authService.forgotPassword(username)
+    res.json({
+      success: true,
+      message: 'If this account exists, a reset code has been written to the server log.',
+    })
   } catch (err) {
     next(err)
   }

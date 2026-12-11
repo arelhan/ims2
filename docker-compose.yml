@@ -1,8 +1,11 @@
 services:
   backend:
     build: ./backend
-    ports:
-      - "4000:4000"
+    # Port 4000 is deliberately not published: browsers reach the API through
+    # the front-ends' /api proxy, so only the containers below can call it.
+    # For debugging, add `ports: ["127.0.0.1:4000:4000"]` here.
+    expose:
+      - "4000"
     environment:
       - DATABASE_URL=file:/data/db/prod.db
       # JWT_SECRET is required. The backend refuses to start in production with an

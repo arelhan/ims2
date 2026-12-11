@@ -6,3 +6,5 @@ prisma/dev.db-journal
 prisma/migrations/**/migration_lock.toml
 uploads
 *.log
+test
+vitest.config.ts
